@@ -7,7 +7,7 @@ use crate::types::GoodsReceipt;
 
 pub(crate) struct MenuEntry {
     pub(crate) title: &'static str,
-    pub(crate) action: fn(&mut Vec<GoodsReceipt>)
+    pub(crate) action: fn(&mut Vec<GoodsReceipt>),
 }
 
 pub(crate) fn load_from_file(data: &mut Vec<GoodsReceipt>) {

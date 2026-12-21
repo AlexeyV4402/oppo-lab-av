@@ -17,9 +17,9 @@ fn receipt_regex() -> &'static Regex {
 
 pub(crate) fn parse_receipt(line: &str) -> GoodsReceipt {
     let caps = receipt_regex()
-    .captures(line)
-    .unwrap()
-    .expect("Строка не соответствует формату");
+        .captures(line)
+        .unwrap()
+        .expect("Строка не соответствует формату");
 
     let date = NaiveDate::parse_from_str(&caps["date"], "%Y.%m.%d")
         .expect("Некорректная календарная дата");

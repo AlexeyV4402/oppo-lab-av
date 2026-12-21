@@ -1,5 +1,6 @@
-use chrono::NaiveDate;
 use std::fmt;
+
+use chrono::NaiveDate;
 
 #[derive(Debug, Clone)]
 pub(crate) struct GoodsReceipt {

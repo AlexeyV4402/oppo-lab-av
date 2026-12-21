@@ -9,7 +9,7 @@ pub(crate) fn sort_by_quantity(data: &mut Vec<GoodsReceipt>) {
     print!("Сортировка по количеству (1 — по возрастанию, 2 — по убыванию): ");
     stdout().flush().unwrap();
     stdin().read_line(&mut order).unwrap();
-    
+
     match order.trim() {
         "1" => data.sort_by_key(|item| item.quantity),
         "2" => data.sort_by_key(|item| std::cmp::Reverse(item.quantity)),
@@ -19,7 +19,10 @@ pub(crate) fn sort_by_quantity(data: &mut Vec<GoodsReceipt>) {
     }
 }
 
-fn filter_by_date(data: &[GoodsReceipt], target_date: NaiveDate) -> impl Iterator<Item = &GoodsReceipt> {
+fn filter_by_date(
+    data: &[GoodsReceipt],
+    target_date: NaiveDate,
+) -> impl Iterator<Item = &GoodsReceipt> {
     data.iter().filter(move |r| r.date == target_date)
 }
 
