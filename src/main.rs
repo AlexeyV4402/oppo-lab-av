@@ -6,6 +6,7 @@ use crate::types::GoodsReceipt;
 
 mod parser;
 mod types;
+mod sort_filter;
 mod menu;
 
 fn print_menu(menu: &HashMap<String, MenuEntry>) {
@@ -22,6 +23,8 @@ fn main() {
         MenuEntry { title: "Ввод данных с файла", action: load_from_file },
         MenuEntry { title: "Ввод данных с консоли", action: load_from_console },
         MenuEntry { title: "Вывод данных", action: print_receipts },
+        MenuEntry { title: "Вывод с фильтром по дате", action: sort_filter::run_date_filter },
+        MenuEntry { title: "Отсортировать товары по количеству", action: sort_filter::sort_by_quantity },
         MenuEntry { title: "Выход", action: exit_app },
     ];
     let menu: HashMap<String, MenuEntry> = items.into_iter()
