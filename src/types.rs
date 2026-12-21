@@ -1,21 +1,9 @@
-use std::{fmt};
+use chrono::NaiveDate;
+use std::fmt;
 
-#[derive(Debug, Clone, Copy)]
-pub(crate) struct Date {
-    pub(crate) year: u16,
-    pub(crate) month: u8,
-    pub(crate) day: u8,
-}
-
-impl fmt::Display for Date {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{:04}.{:02}.{:02}", self.year, self.month, self.day)
-    }
-}
-
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub(crate) struct GoodsReceipt {
-    pub(crate) date: Date,
+    pub(crate) date: NaiveDate,
     pub(crate) product_name: String,
     pub(crate) quantity: u32,
 }
@@ -25,7 +13,9 @@ impl fmt::Display for GoodsReceipt {
         write!(
             f,
             "Поступление | Дата: {} | Товар: \"{}\" | Кол-во: {} шт.",
-            self.date, self.product_name, self.quantity
+            self.date.format("%Y.%m.%d"),
+            self.product_name,
+            self.quantity
         )
     }
 }
