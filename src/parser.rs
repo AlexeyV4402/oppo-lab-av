@@ -1,43 +1,51 @@
 use std::io::BufRead;
-use std::sync::OnceLock;
-
-use chrono::NaiveDate;
-use fancy_regex::Regex;
 
 use crate::types::GoodsReceipt;
 
-fn receipt_regex() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(
-    r#"^\s*(?:Receipt|Поступление)(?=.*\b(?P<date>\d{4}\.\d{2}\.\d{2})\b)(?=.*"(?P<name>[^"]*)")(?=.*\b(?P<qty>\d+)\b).*$"#
-).unwrap()
+use std::sync::OnceLock;
+use regex::Regex;
+use crate::error::{LineError, ParseError};
+
+pub(crate) struct PropertyRegexes {
+    pub(crate) date: Regex,
+    pub(crate) name: Regex,
+    pub(crate) qty: Regex,
+}
+
+pub(crate) fn regexes() -> &'static PropertyRegexes {
+    static RE: OnceLock<PropertyRegexes> = OnceLock::new();
+    RE.get_or_init(|| PropertyRegexes {
+        date: Regex::new(r"(?:^|\s)(\d{4}\.\d{2}\.\d{2})(?:\s|$)").unwrap(),
+        name: Regex::new(r#""([^"]*)""#).unwrap(),
+        qty: Regex::new(r"(?:^|\s)(\d+)(?:\s|$)").unwrap(),
     })
 }
 
-pub(crate) fn parse_receipt(line: &str) -> GoodsReceipt {
-    let caps = receipt_regex()
-        .captures(line)
-        .unwrap()
-        .expect("Строка не соответствует формату");
-
-    let date = NaiveDate::parse_from_str(&caps["date"], "%Y.%m.%d")
-        .expect("Некорректная календарная дата");
-    let product_name = caps["name"].to_string();
-    let quantity = caps["qty"].parse::<u32>().expect("Некорректное количество");
-
-    GoodsReceipt {
-        date,
-        product_name,
-        quantity,
+/// Вспомогательная функция: ищет ровно одно совпадение по регулярке и вырезает его из строки
+pub(crate) fn extract_single(re: &Regex, text: &mut String, field: &'static str) -> Result<String, ParseError> {
+    let matches: Vec<_> = re.captures_iter(text).collect();
+    match matches.len() {
+        0 => Err(ParseError::MissingField(field)),
+        1 => {
+            let full = matches[0].get(0).unwrap();
+            let val = matches[0][1].to_string();
+            text.replace_range(full.range(), " "); // заменяем на пробел, чтобы не склеить соседние токены
+            Ok(val)
+        }
+        _ => Err(ParseError::DuplicateField(field)),
     }
 }
 
-pub(crate) fn process_input<R: BufRead>(reader: R) -> Vec<GoodsReceipt> {
+pub(crate) fn process_input<R: BufRead>(reader: R, stop_on_empty: bool,) -> Vec<Result<GoodsReceipt, LineError>> {
     reader
         .lines()
-        .map_while(Result::ok)
-        .take_while(|line| !line.trim().is_empty())
-        .map(|line| parse_receipt(&line))
+        .enumerate()
+        .map_while(|(idx, res)| res.ok().map(|line| (idx + 1, line)))
+        .take_while(|(_, line)| !stop_on_empty || !line.trim().is_empty())
+        .filter(|(_, line)| !line.trim().is_empty())
+        .map(|(line_num, line)| {
+            line.parse::<GoodsReceipt>()
+                .map_err(|error| LineError { line: line_num, error })
+        })
         .collect()
 }

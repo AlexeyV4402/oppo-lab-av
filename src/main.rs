@@ -1,6 +1,6 @@
 use std::io::{Write, stdin, stdout};
 
-use crate::menu::{Menu, MenuEntry, exit_app, load_from_console, load_from_file, print_receipts};
+use crate::menu::{MenuStorage, MenuEntry, exit_app, load_from_console, load_from_file, print_receipts};
 use crate::types::GoodsReceipt;
 
 mod menu;
@@ -9,7 +9,7 @@ mod sort_filter;
 mod types;
 mod error;
 
-fn print_menu(menu: &Menu) {
+fn print_menu(menu: &MenuStorage) {
     println!("Укажите режим работы:");
     for i in 1..=menu.len() {
         if let Some(item) = menu.get_entry(&i.to_string()) {
@@ -22,12 +22,12 @@ fn main() {
     let items = [
         MenuEntry::new("Ввод данных с файла", load_from_file),
         MenuEntry::new("Ввод данных с консоли", load_from_console),
-        MenuEntry::new("Вывод данных", print_receipts),
+        MenuEntry::new("Вывод данных в консоль", print_receipts),
         MenuEntry::new("Вывод с фильтром по дате", sort_filter::run_date_filter),
         MenuEntry::new("Отсортировать товары по количеству", sort_filter::sort_by_quantity),
         MenuEntry::new("Выход", exit_app),
     ];
-    let menu = Menu::new(items);
+    let menu = MenuStorage::new(items);
 
     let mut buf: String = Default::default();
 
@@ -36,9 +36,9 @@ fn main() {
     loop {
         print_menu(&menu);
         print!("Ввод: ");
-        stdout().flush().unwrap();
+        let _ = stdout().flush();
         buf.clear();
-        stdin().read_line(&mut buf).unwrap();
+        let _ = stdin().read_line(&mut buf);
 
         let input = buf.trim();
         match menu.get_entry(input) {

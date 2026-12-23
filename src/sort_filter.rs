@@ -7,8 +7,8 @@ use crate::types::GoodsReceipt;
 pub(crate) fn sort_by_quantity(data: &mut Vec<GoodsReceipt>) {
     let mut order: String = Default::default();
     print!("Сортировка по количеству (1 — по возрастанию, 2 — по убыванию): ");
-    stdout().flush().unwrap();
-    stdin().read_line(&mut order).unwrap();
+    let _ = stdout().flush();
+    let _ = stdin().read_line(&mut order);
 
     match order.trim() {
         "1" => data.sort_by_key(|item| item.quantity),
@@ -29,8 +29,8 @@ fn filter_by_date(
 pub(crate) fn run_date_filter(data: &mut Vec<GoodsReceipt>) {
     let mut raw_date: String = Default::default();
     print!("Введите дату: ");
-    stdout().flush().unwrap();
-    stdin().read_line(&mut raw_date).unwrap();
+    let _ = stdout().flush();
+    let _ = stdin().read_line(&mut raw_date);
     let Ok(target) = NaiveDate::parse_from_str(raw_date.trim(), "%Y.%m.%d") else {
         println!("Несуществующая дата");
         return;
