@@ -1,7 +1,6 @@
-use std::collections::HashMap;
 use std::io::{Write, stdin, stdout};
 
-use crate::menu::{MenuEntry, exit_app, load_from_console, load_from_file, print_receipts};
+use crate::menu::{Menu, MenuEntry, exit_app, load_from_console, load_from_file, print_receipts};
 use crate::types::GoodsReceipt;
 
 mod menu;
@@ -10,10 +9,10 @@ mod sort_filter;
 mod types;
 mod error;
 
-fn print_menu(menu: &HashMap<String, MenuEntry>) {
+fn print_menu(menu: &Menu) {
     println!("Укажите режим работы:");
     for i in 1..=menu.len() {
-        if let Some(item) = menu.get(&format!("{}", i)) {
+        if let Some(item) = menu.get_entry(&i.to_string()) {
             println!("{i}) {}", item.title);
         }
     }
@@ -21,36 +20,14 @@ fn print_menu(menu: &HashMap<String, MenuEntry>) {
 
 fn main() {
     let items = [
-        MenuEntry {
-            title: "Ввод данных с файла",
-            action: load_from_file,
-        },
-        MenuEntry {
-            title: "Ввод данных с консоли",
-            action: load_from_console,
-        },
-        MenuEntry {
-            title: "Вывод данных",
-            action: print_receipts,
-        },
-        MenuEntry {
-            title: "Вывод с фильтром по дате",
-            action: sort_filter::run_date_filter,
-        },
-        MenuEntry {
-            title: "Отсортировать товары по количеству",
-            action: sort_filter::sort_by_quantity,
-        },
-        MenuEntry {
-            title: "Выход",
-            action: exit_app,
-        },
+        MenuEntry::new("Ввод данных с файла", load_from_file),
+        MenuEntry::new("Ввод данных с консоли", load_from_console),
+        MenuEntry::new("Вывод данных", print_receipts),
+        MenuEntry::new("Вывод с фильтром по дате", sort_filter::run_date_filter),
+        MenuEntry::new("Отсортировать товары по количеству", sort_filter::sort_by_quantity),
+        MenuEntry::new("Выход", exit_app),
     ];
-    let menu: HashMap<String, MenuEntry> = items
-        .into_iter()
-        .enumerate()
-        .map(|(i, item)| (format!("{}", i + 1), item))
-        .collect();
+    let menu = Menu::new(items);
 
     let mut buf: String = Default::default();
 
@@ -64,7 +41,7 @@ fn main() {
         stdin().read_line(&mut buf).unwrap();
 
         let input = buf.trim();
-        match menu.get(input) {
+        match menu.get_entry(input) {
             Some(entry) => {
                 (entry.action)(&mut data);
             }
