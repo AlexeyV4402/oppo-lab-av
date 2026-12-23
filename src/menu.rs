@@ -8,7 +8,7 @@ use crate::parser::process_input;
 use crate::types::GoodsReceipt;
 
 pub(crate) struct MenuStorage {
-    pub(crate) hashmap: HashMap<String, MenuEntry>
+    pub(crate) hashmap: HashMap<String, MenuEntry>,
 }
 
 impl MenuStorage {
@@ -41,13 +41,9 @@ pub(crate) struct MenuEntry {
 
 impl MenuEntry {
     pub(crate) fn new(title: &'static str, action: fn(&mut Vec<GoodsReceipt>)) -> Self {
-        Self {
-            title,
-            action,
-        }
+        Self { title, action }
     }
 }
-
 
 pub(crate) fn load_from_file(data: &mut Vec<GoodsReceipt>) {
     let mut buf = String::new();
@@ -75,11 +71,7 @@ pub(crate) fn exit_app(_data: &mut Vec<GoodsReceipt>) {
     exit(0)
 }
 
-
-fn apply_results(
-    results: Vec<Result<GoodsReceipt, LineError>>,
-    data: &mut Vec<GoodsReceipt>,
-) {
+fn apply_results(results: Vec<Result<GoodsReceipt, LineError>>, data: &mut Vec<GoodsReceipt>) {
     let mut loaded = 0;
     for res in results {
         match res {

@@ -6,7 +6,7 @@ use chrono::NaiveDate;
 use crate::error::ParseError;
 use crate::parser::{extract_single, regexes};
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct GoodsReceipt {
     pub(crate) date: NaiveDate,
     pub(crate) product_name: String,
@@ -14,7 +14,11 @@ pub(crate) struct GoodsReceipt {
 }
 
 impl GoodsReceipt {
-    pub(crate) fn new(date: NaiveDate,product_name: String,quantity: u32) -> Result<Self, ParseError> {
+    pub(crate) fn new(
+        date: NaiveDate,
+        product_name: String,
+        quantity: u32,
+    ) -> Result<Self, ParseError> {
         if product_name.trim().is_empty() {
             return Err(ParseError::EmptyProductName);
         }
@@ -34,43 +38,42 @@ impl FromStr for GoodsReceipt {
 
     fn from_str(line: &str) -> Result<Self, Self::Err> {
         let trimmed = line.trim();
-    if trimmed.is_empty() {
-        return Err(ParseError::EmptyLine);
-    }
+        if trimmed.is_empty() {
+            return Err(ParseError::EmptyLine);
+        }
 
-    // 1. Отделяем тип объекта
-    let (obj_type, rest) = trimmed
-        .split_once(char::is_whitespace)
-        .ok_or_else(|| ParseError::InvalidObjectType(trimmed.to_string()))?;
+        // 1. Отделяем тип объекта
+        let (obj_type, rest) = trimmed
+            .split_once(char::is_whitespace)
+            .ok_or_else(|| ParseError::InvalidObjectType(trimmed.to_string()))?;
 
-    if !matches!(obj_type, "Receipt" | "Поступление") {
-        return Err(ParseError::InvalidObjectType(obj_type.to_string()));
-    }
+        if !matches!(obj_type, "Receipt" | "Поступление") {
+            return Err(ParseError::InvalidObjectType(obj_type.to_string()));
+        }
 
-    let mut tail = rest.to_string();
-    let re = regexes();
-
-    // 2. Три прохода по строке (сначала кавычки, чтобы числа/даты внутри названия не мешали!)
-    let raw_name = extract_single(&re.name, &mut tail, "наименование товара")?;
-    let raw_date = extract_single(&re.date, &mut tail, "дата")?;
-    let raw_qty = extract_single(&re.qty, &mut tail, "количество")?;
-
-    // 3. Проверяем, что в строке не осталось лишнего мусора или незакрытых кавычек
-    let leftover = tail.trim();
-    if !leftover.is_empty() {
-        if leftover.contains('"') {
+        let mut tail = rest.to_string();
+        if tail.matches('"').count() % 2 != 0 {
             return Err(ParseError::UnclosedQuote);
         }
-        return Err(ParseError::UnexpectedToken(leftover.to_string()));
-    }
 
-    let date = NaiveDate::parse_from_str(&raw_date, "%Y.%m.%d")
-        .map_err(|_| ParseError::InvalidCalendarDate(raw_date))?;
-    let quantity = raw_qty
-        .parse::<u32>()
-        .map_err(|_| ParseError::InvalidQuantity(raw_qty))?;
+        let re = regexes();
+        let raw_name = extract_single(&re.name, &mut tail, "наименование товара")?;
+        let raw_date = extract_single(&re.date, &mut tail, "дата")?;
+        let raw_qty = extract_single(&re.qty, &mut tail, "количество")?;
 
-    GoodsReceipt::new(date, raw_name, quantity)
+        // 3. Проверяем, что в строке не осталось лишнего мусора или незакрытых кавычек
+        let leftover = tail.trim();
+        if !leftover.is_empty() {
+            return Err(ParseError::UnexpectedToken(leftover.to_string()));
+        }
+
+        let date = NaiveDate::parse_from_str(&raw_date, "%Y.%m.%d")
+            .map_err(|_| ParseError::InvalidCalendarDate(raw_date))?;
+        let quantity = raw_qty
+            .parse::<u32>()
+            .map_err(|_| ParseError::InvalidQuantity(raw_qty))?;
+
+        GoodsReceipt::new(date, raw_name, quantity)
     }
 }
 

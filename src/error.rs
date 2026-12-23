@@ -1,5 +1,4 @@
-use std::fmt;
-use std::io;
+use std::{fmt, io};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum ParseError {
@@ -24,7 +23,9 @@ impl fmt::Display for ParseError {
             Self::UnclosedQuote => write!(f, "незакрытая кавычка в строковом свойстве"),
             Self::MissingField(field) => write!(f, "отсутствует обязательное свойство: {field}"),
             Self::DuplicateField(field) => write!(f, "дублирование свойства: {field}"),
-            Self::InvalidCalendarDate(s) => write!(f, "некорректная или несуществующая дата: '{s}'"),
+            Self::InvalidCalendarDate(s) => {
+                write!(f, "некорректная или несуществующая дата: '{s}'")
+            }
             Self::InvalidQuantity(s) => write!(f, "некорректное количество товара: '{s}'"),
             Self::EmptyProductName => write!(f, "наименование товара не может быть пустым"),
             Self::ZeroQuantity => write!(f, "количество товара должно быть больше нуля"),

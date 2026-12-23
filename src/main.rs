@@ -1,13 +1,15 @@
 use std::io::{Write, stdin, stdout};
 
-use crate::menu::{MenuStorage, MenuEntry, exit_app, load_from_console, load_from_file, print_receipts};
+use crate::menu::{
+    MenuEntry, MenuStorage, exit_app, load_from_console, load_from_file, print_receipts
+};
 use crate::types::GoodsReceipt;
 
+mod error;
 mod menu;
 mod parser;
 mod sort_filter;
 mod types;
-mod error;
 
 fn print_menu(menu: &MenuStorage) {
     println!("Укажите режим работы:");
@@ -24,7 +26,10 @@ fn main() {
         MenuEntry::new("Ввод данных с консоли", load_from_console),
         MenuEntry::new("Вывод данных в консоль", print_receipts),
         MenuEntry::new("Вывод с фильтром по дате", sort_filter::run_date_filter),
-        MenuEntry::new("Отсортировать товары по количеству", sort_filter::sort_by_quantity),
+        MenuEntry::new(
+            "Отсортировать товары по количеству",
+            sort_filter::sort_by_quantity,
+        ),
         MenuEntry::new("Выход", exit_app),
     ];
     let menu = MenuStorage::new(items);

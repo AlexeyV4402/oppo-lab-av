@@ -14,7 +14,6 @@ pub(crate) fn sort_by_quantity(data: &mut Vec<GoodsReceipt>) {
         "1" => data.sort_by_key(|item| item.quantity),
         "2" => data.sort_by_key(|item| std::cmp::Reverse(item.quantity)),
         _ => {
-            return;
         }
     }
 }
