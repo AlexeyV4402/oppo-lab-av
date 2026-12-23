@@ -8,6 +8,7 @@ mod menu;
 mod parser;
 mod sort_filter;
 mod types;
+mod error;
 
 fn print_menu(menu: &HashMap<String, MenuEntry>) {
     println!("Укажите режим работы:");
