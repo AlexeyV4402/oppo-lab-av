@@ -29,16 +29,16 @@ classDiagram
     class ParseError {
         <<enumeration>>
         EmptyLine
-        InvalidObjectType(String)
+        InvalidObjectType: String:
         UnclosedQuote
-        MissingField(str)
-        DuplicateField(str)
-        InvalidCalendarDate(String)
-        InvalidQuantity(String)
+        MissingField: str:
+        DuplicateField: str:
+        InvalidCalendarDate: String:
+        InvalidQuantity: String: 
         EmptyProductName
         ZeroQuantity
-        UnexpectedToken(String)
-        Io(String)
+        UnexpectedToken: String:
+        Io: String:
     }
 
     class LineError {

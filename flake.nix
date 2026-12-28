@@ -21,6 +21,16 @@
         "miri"
       ];
     };
+
+    devScripts = with pkgs; [
+      (writeShellScriptBin "lint" ''cargo clippy --all-targets -- -D warnings'')
+      (writeShellScriptBin "miri" ''cargo miri test'')
+      (writeShellScriptBin "leak" ''cargo build --release && valgrind --tool=memcheck --leak-check=full ./target/release/oppo-lab-av'')
+      (writeShellScriptBin "prof" ''cargo flamegraph --root'')
+      (writeShellScriptBin "docs" ''cargo doc --no-deps --document-private-items --open'')
+      (writeShellScriptBin "listing" ''find src -name '*.rs' -exec head -n 1000 {} + > listing.txt && echo "Листинг сохранён в listing.txt"'')
+      (writeShellScriptBin "glg" ''git log --graph --all --oneline --decorate'')
+    ];
   in
   {
     devShells.${system}.default = pkgs.mkShell {
@@ -28,9 +38,10 @@
         rustToolchain
         valgrind
         cargo-flamegraph
-      ];
+      ] ++ devScripts;
 
       env.RUST_SRC_PATH = "${rustToolchain}/lib/rustlib/src/rust/library";
+
     };
   };
 }
