@@ -1,3 +1,4 @@
+//! Модуль доменных моделей предметной области («Поступление товаров»).
 use std::fmt;
 use std::str::FromStr;
 
@@ -6,14 +7,24 @@ use chrono::NaiveDate;
 use crate::error::ParseError;
 use crate::parser::{extract_single, regexes};
 
+
+/// Модель записи о поступлении товара на склад.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct GoodsReceipt {
+    /// Календарная дата поступления товара.
     pub(crate) date: NaiveDate,
+    /// Наименование поступившего товара.
     pub(crate) product_name: String,
+    /// Количество единиц поступившего товара.
     pub(crate) quantity: u32,
 }
 
 impl GoodsReceipt {
+    /// Создаёт новый экземпляр [`GoodsReceipt`] с проверкой бизнес-инвариантов.
+    ///
+    /// # Ошибки
+    /// Возвращает [`ParseError::EmptyProductName`], если название товара пустое,
+    /// или [`ParseError::ZeroQuantity`], если количество равно нулю.
     pub(crate) fn new(
         date: NaiveDate,
         product_name: String,
@@ -36,6 +47,10 @@ impl GoodsReceipt {
 impl FromStr for GoodsReceipt {
     type Err = ParseError;
 
+    /// Выполняет разбор текстового описания объекта в структуру [`GoodsReceipt`].
+    ///
+    /// Поддерживает произвольный порядок следования свойств (дата, название в кавычках, количество)
+    /// после ключевого слова `Receipt` или `Поступление`.
     fn from_str(line: &str) -> Result<Self, Self::Err> {
         let trimmed = line.trim();
         if trimmed.is_empty() {

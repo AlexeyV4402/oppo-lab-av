@@ -1,3 +1,4 @@
+//! Модуль лексико-синтаксического анализа на основе регулярных выражений и потокового чтения.
 use std::io::BufRead;
 use std::sync::OnceLock;
 
@@ -6,12 +7,19 @@ use regex::Regex;
 use crate::error::{LineError, ParseError};
 use crate::types::GoodsReceipt;
 
+/// Набор скомпилированных регулярных выражений для извлечения свойств объекта [`GoodsReceipt`].
 pub(crate) struct PropertyRegexes {
+    /// Регулярное выражение для поиска даты в формате `гггг.мм.дд`.
     pub(crate) date: Regex,
+    /// Регулярное выражение для поиска наименования товара в двойных кавычках.
     pub(crate) name: Regex,
+    /// Регулярное выражение для поиска целочисленного количества товара.
     pub(crate) qty: Regex,
 }
 
+/// Возвращает статически кэшированный экземпляр [`PropertyRegexes`].
+///
+/// Регулярные выражения компилируются однократно при первом обращении с помощью [`On
 pub(crate) fn regexes() -> &'static PropertyRegexes {
     static RE: OnceLock<PropertyRegexes> = OnceLock::new();
     RE.get_or_init(|| PropertyRegexes {
@@ -21,7 +29,13 @@ pub(crate) fn regexes() -> &'static PropertyRegexes {
     })
 }
 
-/// Вспомогательная функция: ищет ровно одно совпадение по регулярке и вырезает его из строки
+/// Ищет ровно одно совпадение по регулярному выражению `re` в строке `text` и вырезает его.
+///
+/// Найденный фрагмент заменяется на пробел во избежание склеивания соседних токенов.
+///
+/// # Ошибки
+/// Возвращает [`ParseError::MissingField`], если свойство не найдено,
+/// или [`ParseError::DuplicateField`], если найдено более одного совпадения.
 pub(crate) fn extract_single(
     re: &Regex,
     text: &mut String,
@@ -40,6 +54,10 @@ pub(crate) fn extract_single(
     }
 }
 
+/// Построчно считывает и разбирает записи о поступлениях из любого буферизованного потока [`BufRead`].
+///
+/// При `stop_on_empty = true` чтение прекращается при встрече первой пустой строки (режим консоли);
+/// при `stop_on_empty = false` пустые строки пропускаются с сохранением сквозной нумерации (режим файла).
 pub(crate) fn process_input<R: BufRead>(
     reader: R,
     stop_on_empty: bool,

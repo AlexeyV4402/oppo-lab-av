@@ -1,9 +1,14 @@
+//! Модуль сортировки и фильтрации списка поступлений товаров.
+
 use std::io::{Write, stdin, stdout};
 
 use chrono::NaiveDate;
 
 use crate::types::GoodsReceipt;
 
+/// Сортирует вектор поступлений `data` на месте по количеству товара (`quantity`)
+/// по возрастанию или убыванию в зависимости от выбора пользователя.
+#[allow(clippy::ptr_arg)]
 pub(crate) fn sort_by_quantity(data: &mut Vec<GoodsReceipt>) {
     let mut order: String = Default::default();
     print!("Сортировка по количеству (1 — по возрастанию, 2 — по убыванию): ");
@@ -18,6 +23,7 @@ pub(crate) fn sort_by_quantity(data: &mut Vec<GoodsReceipt>) {
     }
 }
 
+/// Возвращает ленивый итератор по записям из `data`, дата которых совпадает с `target_date`.
 fn filter_by_date(
     data: &[GoodsReceipt],
     target_date: NaiveDate,
@@ -25,6 +31,8 @@ fn filter_by_date(
     data.iter().filter(move |r| r.date == target_date)
 }
 
+/// Запрашивает целевую дату у пользователя и выводит отфильтрованный список поступлений.
+#[allow(clippy::ptr_arg)]
 pub(crate) fn run_date_filter(data: &mut Vec<GoodsReceipt>) {
     let mut raw_date: String = Default::default();
     print!("Введите дату: ");
@@ -38,6 +46,7 @@ pub(crate) fn run_date_filter(data: &mut Vec<GoodsReceipt>) {
     print_filtered(&mut found);
 }
 
+/// Форматирует и выводит в консоль элементы переданного итератора отфильтрованных записей.
 fn print_filtered<'a, I>(items: &mut std::iter::Peekable<I>)
 where
     I: Iterator<Item = &'a GoodsReceipt>,
